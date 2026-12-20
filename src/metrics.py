@@ -225,11 +225,11 @@ def main():
         s = pd.to_numeric(s, errors="coerce").dropna()
         d1.append({"source": src, "n_stated": int(len(s)), "median": float(s.median()) if len(s) else math.nan, "p25": float(s.quantile(.25)) if len(s) else math.nan,
                    "p75": float(s.quantile(.75)) if len(s) else math.nan, "min": float(s.min()) if len(s) else math.nan, "max": float(s.max()) if len(s) else math.nan,
-                   "values": json.dumps({int(k): int(v) for k, v in s.value_counts().sort_index().items()})})
+                   "values": json.dumps({(int(k) if float(k).is_integer() else float(k)): int(v) for k, v in s.value_counts().sort_index().items()})})
     if F is not None:
         s = pd.to_numeric(F.loc[F["kind"] == "privilege", "term_years"], errors="coerce").dropna()
         d1.append({"source": "VE Fulin 1469-1526 (printing)", "n_stated": int(len(s)), "median": float(s.median()), "p25": float(s.quantile(.25)), "p75": float(s.quantile(.75)),
-                   "min": float(s.min()), "max": float(s.max()), "values": json.dumps({int(k): int(v) for k, v in s.value_counts().sort_index().items()})})
+                   "min": float(s.min()), "max": float(s.max()), "values": json.dumps({(int(k) if float(k).is_integer() else float(k)): int(v) for k, v in s.value_counts().sort_index().items()})})   # 1.1.5: 0.5 years was keyed as 0
     out["m_d1_terms"] = pd.DataFrame(d1)
     d2 = wy[wy["year"].between(1617, 1700)].groupby("year").agg(n=("number", "size"), stated=("term_years", lambda s: int(s.notna().sum())),
                                                                  le14=("term_years", lambda s: int((s <= 14).sum())), eq21=("term_years", lambda s: int((s == 21).sum())),

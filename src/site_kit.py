@@ -315,8 +315,8 @@ COLS = {
     "extensions": ("연장 항목", "Extensions"), "field": ("분야", "Field"), "field_name": ("분야", "Field"),
     "classified": ("분류된 허여", "Classified"), "hhi": ("HHI", "HHI"), "top_field": ("가장 큰 분야", "Largest field"), "top_share": ("가장 큰 분야의 몫", "Largest field's share"),
     "other_share": ("「기타」 비율", "'Other' share"), "sector_berveglieri": ("분야(Berveglieri)", "Sector (Berveglieri)"), "our_field": ("이 사이트 분야", "Field here"),
-    "communication": ("communication", "Communication"), "foreign_address": ("해외 주소", "Address abroad"), "either": ("둘 중 하나", "Either"),
-    "communication_share": ("communication 비율", "Communication share"), "foreign_address_share": ("해외 주소 비율", "Address-abroad share"),
+    "communication": ("해외 전래(communication)", "Communication"), "foreign_address": ("해외 주소", "Address abroad"), "either": ("둘 중 하나", "Either"),
+    "communication_share": ("해외 전래 비율", "Communication share"), "foreign_address_share": ("해외 주소 비율", "Address-abroad share"),
     "either_share": ("둘 중 하나 비율", "Either share"), "either_ci_low": ("95% 구간 하한", "95% CI low"), "either_ci_high": ("95% 구간 상한", "95% CI high"),
     "foreign": ("외국", "Foreign"), "foreign_incl_probable": ("외국(추정 포함)", "Foreign incl. probable"), "co": ("공동 허여", "Shared grants"),
     "foreign_share": ("외국 비율", "Foreign share"), "foreign_incl_probable_share": ("외국(추정 포함) 비율", "Foreign share incl. probable"), "co_share": ("공동 허여 비율", "Shared-grant share"),
@@ -327,7 +327,7 @@ COLS = {
     "stated": ("기간 적힘", "Terms stated"), "le14": ("14년 이하", "≤14 years"), "eq21": ("21년", "21 years"), "other_term": ("다른 기간 병기", "Further terms"),
     "rent": ("지대", "Rent"), "proviso": ("단서", "Proviso"), "rent_share": ("지대 비율", "Rent share"), "proviso_share": ("단서 비율", "Proviso share"),
     "works": ("저작", "Works"), "gap": ("기록 공백", "Gap"), "enterers": ("등록자", "Enterers"), "top5_share": ("상위 5인 몫", "Top-five share"), "top1": ("최다 등록자", "Top enterer"),
-    "shared": ("공동 등록", "Shared"), "reassigned": ("양도", "Reassigned"), "cancelled": ("말소", "Cancelled"), "stock": ("stock 표시", "Stock"),
+    "shared": ("공동 등록", "Shared"), "reassigned": ("양도", "Reassigned"), "cancelled": ("말소", "Cancelled"), "stock": ("stock 표지(SRO)", "Stock mark (SRO)"),
     "shared_share": ("공동 등록 비율", "Shared share"), "reassigned_share": ("양도 비율", "Reassigned share"), "cancelled_share": ("말소 비율", "Cancelled share"),
     "with_fee": ("수수료 적힘", "With fee"), "fee6": ("6펜스 항목", "6d entries"), "median_fee": ("수수료 중앙값(펜스)", "Median fee (d)"),
     "fee6_share": ("6펜스 비율", "6d share"), "no_fee_stated": ("수수료 없음", "No fee stated"),
@@ -367,6 +367,8 @@ def table_html(df: pd.DataFrame, cols, tid: str, lang: str, filt=True) -> str:
         out.append("<tr>")
         for c, hname, spec in cols:
             v = r.get(c)
+            if spec and isinstance(v, float) and not pd.isna(v) and abs(v) < 1e-12:
+                v = 0.0   # 1.1.5: a Wilson bound of 0 stored as -1e-17 read -0.0%
             if spec:
                 out.append(f'<td class="num" data-v="{"" if pd.isna(v) else v}">{fmt(v, spec)}</td>')
             else:

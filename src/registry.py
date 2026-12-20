@@ -12,7 +12,7 @@ Values for the cards are written by src/reliability.py into data/derived/reliabi
 SITE = {
     "ko": {"title": "특권에서 특허로", "subtitle": "근대 특허 이전, 베네치아·잉글랜드·네덜란드의 발명·출판 특권을 한 건씩 세다"},
     "en": {"title": "From Privilege to Patent", "subtitle": "Invention and printing privileges in Venice, England and the Dutch Republic before modern patents, counted one grant at a time"},
-    "version": "1.1.4",
+    "version": "1.1.5",
 }
 
 SERIES = {
@@ -30,8 +30,8 @@ SOURCES = {
         "license": "public domain, 1854", "license_ko": "퍼블릭 도메인, 1854", "url": "https://archive.org/details/chronologicalin1617grea_0",
     },
     "hulme": {
-        "ko": "E. Wyndham Hulme, 「The History of the Patent System under the Prerogative and at Common Law」, *Law Quarterly Review* 12 (1896) 141–154와 「… A Sequel」, *LQR* 16 (1900) 44–56. 1561–1603년 산업 독점 허여 I–LV(55건) 목록과 52쪽 집계표. 목록을 쪽 이미지와 대조해 손으로 옮겼다. 이름은 LQR 인쇄 그대로다. 그래서 No. II(1561년 초석)의 「John Parnes」도 그대로 두었는데, 『Calendar of the Patent Rolls, Elizabeth I』 제2권(1948) 98쪽과 *Engineering*(1894. 6. 15.)은 같은 허여를 「John Barnes」로 적는다. LQR의 오식으로 본다.",
-        "en": "E. Wyndham Hulme, 'The History of the Patent System under the Prerogative and at Common Law', *Law Quarterly Review* 12 (1896) 141–154, and '… A Sequel', *LQR* 16 (1900) 44–56: the list of industrial monopoly grants 1561–1603, Nos. I–LV (55 grants), and the summary table on p. 52, transcribed by hand and checked against the page images. Names are kept as printed in the LQR, so No. II (saltpetre, 1561) keeps 'John Parnes'; the *Calendar of the Patent Rolls, Elizabeth I*, vol. 2 (1948), p. 98, and *Engineering* (15 June 1894) give the same grant to 'John Barnes', and 'Parnes' is taken to be a misprint in the LQR.",
+        "ko": "E. Wyndham Hulme, 「The History of the Patent System under the Prerogative and at Common Law」, *Law Quarterly Review* 12 (1896) 141–154와 「… A Sequel」, *LQR* 16 (1900) 44–56. 1561–1603년 산업 독점 허여 I–LV(55건) 목록과 52쪽 집계표. 목록을 쪽 이미지와 대조해 손으로 옮겼다. 이름은 LQR 인쇄 그대로다. 그래서 No. II(1561년, 화약 원료 초석)의 「John Parnes」도 그대로 두었는데, 『Calendar of the Patent Rolls, Elizabeth I』 제2권(1948) 98쪽과 *Engineering*(1894. 6. 15.)은 같은 허여를 「John Barnes」로 적는다. LQR의 오식으로 본다.",
+        "en": "E. Wyndham Hulme, 'The History of the Patent System under the Prerogative and at Common Law', *Law Quarterly Review* 12 (1896) 141–154, and '… A Sequel', *LQR* 16 (1900) 44–56: the list of industrial monopoly grants 1561–1603, Nos. I–LV (55 grants), and the summary table on p. 52, transcribed by hand and checked against the page images. Names are kept as printed in the LQR, so No. II (saltpetre, a raw material of gunpowder, 1561) keeps 'John Parnes'; the *Calendar of the Patent Rolls, Elizabeth I*, vol. 2 (1948), p. 98, and *Engineering* (15 June 1894) give the same grant to 'John Barnes', and 'Parnes' is taken to be a misprint in the LQR.",
         "license": "public domain, 1896, 1900", "license_ko": "퍼블릭 도메인, 1896·1900", "url": "https://archive.org/details/sim_law-quarterly-review_1900-01_16_61",
     },
     "sro": {
@@ -57,8 +57,8 @@ SOURCES = {
 }
 
 PRIOR = {
-    "comino_counts": {"ko": "베네치아 원로원 특허: 1474년 이전 임시 특권 5건(Mandich 1936), 1474–1500년 43건, 1501–1550년 126건, 1551–1600년 471건.",
-                      "en": "Venetian Senate patents: 5 ad hoc privileges before 1474 (Mandich 1936), 43 in 1474–1500, 126 in 1501–1550, 471 in 1551–1600.",
+    "comino_counts": {"ko": "베네치아 원로원 특허: 1474년 발명법 이전에 건별로 내준 특권(ad hoc) 5건(Mandich 1936), 1474–1500년 43건, 1501–1550년 126건, 1551–1600년 471건.",
+                      "en": "Venetian Senate patents: 5 ad hoc privileges granted case by case before the 1474 act (Mandich 1936), 43 in 1474–1500, 126 in 1501–1550, 471 in 1551–1600.",
                       "cite": "Comino, Galasso & Graziano (2017), NBER WP 24118, p. 7."},
     "kostylo_counts": {"ko": "Kostylo(2010)는 같은 기간을 Berveglieri 1995(21–22쪽)에 기대어 원로원 단독 33·116·461건으로 적는다. 앞의 세 값과 정확히 10건씩 차이가 나며, 이 사이트는 어느 쪽이 맞는지 판정하지 않았다.",
                        "en": "Kostylo (2010), citing Berveglieri 1995 (pp. 21–22), gives 33, 116 and 461 grants by the Senate alone for the same periods. Each is exactly 10 below the figures above; this site has not settled which is right.",
@@ -91,10 +91,10 @@ metric(id="a1_annual", series="A", table="m_a1_annual", unit="grants", fmt=",.0f
        rel="ocr",
        ko=dict(name="잉글랜드 연도별 발명 특권·특허 수", definition="그해 내려진 새 발명 특권·특허의 수. 1561–1603년은 Hulme 목록, 1617–1852년은 Woodcroft 목록의 번호 항목에서 기간 연장(extension)을 뺀 수.",
                formula="허여 수(연) = Hulme 건수 + Woodcroft 항목 수 − 연장 항목 수", reading="1604–1616년은 이 사이트가 쓰는 두 목록(Hulme은 1603년까지, Woodcroft는 1617년부터) 사이라 비워 두었다. 0이 아니라 「모름」이다.",
-               caveat="Woodcroft 번호는 허여일 순서이고 날짜는 여백의 날인일이다. OCR이 번호를 잃은 항목은 앞뒤 항목의 연도로 셌다. 1853년 2건은 1852년법 이전 출원의 날인분이다."),
+               caveat="Woodcroft 번호는 대체로 연대순이고, 날짜는 여백에 적힌 날짜다(특허장 날짜나 실제 날인일과 다를 수 있다). OCR이 번호를 잃은 항목은 앞뒤 항목의 연도로 셌다. 목록에서 1853년으로 기록된 항목은 5개(새 허여 3건 · 기간 연장 2건)이고, 이 지표는 1852년까지만 센다."),
        en=dict(name="Invention grants per year, England", definition="New invention privileges and patents granted in the year: Hulme's list for 1561–1603; for 1617–1852 the numbered entries of Woodcroft's list less those granting an extension.",
                formula="grants(year) = Hulme grants + Woodcroft entries − extension entries", reading="1604–1616 is blank because it falls between the two lists used here (Hulme ends in 1603, Woodcroft begins in 1617). Blank means unknown, not zero.",
-               caveat="Woodcroft numbers follow the date of the grant; the date used is the sealing date printed in the margin. Entries whose number the OCR lost are counted in the year of their neighbors. The two grants of 1853 are sealings of applications made under the law before 1852."))
+               caveat="Woodcroft numbers are broadly chronological; the date used is the one printed in the margin (which can differ from the date on the patent or the day of sealing). Entries whose number the OCR lost are counted in the year of their neighbors. Five entries are recorded under 1853 (three new grants and two extensions); this metric counts to 1852."))
 metric(id="a2_periods", series="A", table="m_a2_periods", unit="grants", fmt=",.0f", sources=["hulme", "woodcroft", "fulin", "buning", "comino"], prior=["comino_counts", "kostylo_counts", "berveglieri_total", "doorman"],
        rel="secondary",
        ko=dict(name="관할별 기간 비교", definition="같은 반세기 구간에 잉글랜드(자체 계수)·네덜란드(Buning 자료 재계수)·베네치아(문헌 수치)의 특권 수를 나란히 놓은 표.",
@@ -203,10 +203,10 @@ metric(id="p3_sro_status", series="P", table="m_p3_sro_status", unit="share", fm
        rel="exact",
        ko=dict(name="공동 등록·양도·말소 비율", definition="10년마다 SRO가 「shared」(둘 이상이 등록)·「reassigned」(다른 사람에게 넘김)·「cancelled」(말소)로 표시한 항목의 비율.",
                formula="표시 항목 ÷ 항목", reading="양도 표시는 1580년대 2% 미만에서 1620년대 10%로 늘어난다.",
-               caveat="SRO 편자의 상태 판정을 그대로 썼다. 한 항목에 표시가 여럿일 수 있다."),
+               caveat="SRO 편자의 상태 판정을 그대로 썼다. 한 항목에 표시가 여럿일 수 있다. 표의 「stock 표지」는 SRO 편자가 붙인 또 하나의 상태 표지 「stock」이 달린 항목 수다 — 이 사이트는 그 뜻을 따로 확인하지 않아 건수만 옮기고 비율은 내지 않는다."),
        en=dict(name="Shared, reassigned and cancelled entries", definition="Share of entries per decade that SRO marks 'shared' (entered by more than one person), 'reassigned' (made over to another) or 'cancelled'.",
                formula="marked entries ÷ entries", reading="Entries marked reassigned grow from under 2% in the 1580s to 10% in the 1620s.",
-               caveat="The status is the SRO editors' judgment, used as given; an entry may carry several marks."))
+               caveat="The status is the SRO editors' judgment, used as given; an entry may carry several marks. The table's 'Stock mark' column counts entries carrying another status mark given by the SRO editors, 'stock'; this site has not established what it means, so it gives the count only and no share."))
 metric(id="p4_sro_fees", series="P", table="m_p4_sro_fees", unit="share", fmt=".1%", sources=["sro"], prior=[],
        rel="exact",
        ko=dict(name="등록 수수료", definition="수수료가 적힌 항목 가운데 6펜스인 항목의 비율과 수수료 중앙값(연도별).",

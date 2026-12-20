@@ -22,7 +22,7 @@ from site_kit import CSS, JS, esc, fig, fig_n, fmt, legend, svg_bars, svg_lines,
 from paths import COD, DER, OUT, find, need  # noqa: E402
 
 VERSION = SITE["version"]
-BUILD_DATE = "2026-11-24"
+BUILD_DATE = "2026-12-20"
 REPO = "https://github.com/BowonKwon/Privilege-Metrics"
 
 T = {
@@ -262,9 +262,46 @@ def rel_gloss(text: str, lang: str) -> str:
     if "재코딩" in text or "recod" in text:
         out.append("재코딩은 다른 사람이 같은 항목을 다시 읽고 분류를 다시 매긴 것이다." if ko else "Recoding is another person reading the same entry and assigning its categories again.")
     if "communication" in text:
-        out.append("communication은 목록 본문에 해외에서 전해진 발명이라고 적힌 허여다." if ko
+        out.append("해외 전래(communication)는 목록 본문에 해외에서 전해진 발명이라고 적힌 허여다." if ko
                    else "'Communication' marks a grant whose text says the invention was communicated from abroad.")
     return " ".join(out)
+
+
+def page_terms(text: str, lang: str, mid: str = "") -> str:
+    """1.1.5: short notes for the words a metric page actually uses, added after the names note."""
+    ko = lang == "ko"
+    out = []
+    if "OCR" in text:
+        out.append("OCR(광학 문자 인식)은 스캔한 쪽 그림에서 글자를 읽어 텍스트로 바꾸는 기술이다." if ko else "OCR (optical character recognition) turns the characters on a scanned page image into machine-readable text.")
+    if ("코더" in text) if ko else ("coder" in text):
+        out.append("코더는 항목을 읽고 분류를 매기는 사람이고, 독립 코더는 이 사이트의 분류를 보지 않고 본문만 읽어 분류를 매긴 사람이다." if ko
+                   else "A coder is a person who reads an entry and assigns its categories; an independent coder did so from the text alone, without seeing this site's classification.")
+    if mid in ("a4_extensions", "c1_foreign"):   # estimates stated as lower bounds (not the HHI floor on b2)
+        out.append("여기서 「하한」은 목록을 맞게 읽었다면 같은 분모에서 빠진 것을 보태도 이보다 작아지지는 않는다는 뜻, 곧 적어도 이만큼이라는 뜻이다." if ko
+                   else "Here a lower bound means that, if the list has been read correctly, adding what is missed, over the same total, can only raise the figure: it is at least this much.")
+        if mid == "c1_foreign":
+            out.append("표의 「95% 구간 하한」은 이와 다른 말로, 우연한 흔들림을 감안한 구간의 아래 끝이다." if ko
+                       else "The table's '95% CI low' is a different thing: the lower end of the 95% confidence interval, which allows for chance variation.")
+    if ("날인일" in text) if ko else ("sealed" in text.lower() or "sealing" in text.lower()):
+        out.append("날인일은 특허장에 국새를 찍은 날이다. 이 사이트는 Woodcroft 목록 여백에 적힌 날짜로 해를 센다. 여백 날짜는 특허장에 적힌 날짜나 실제 날인일과 다를 수 있다 — 11,394·11,395번의 여백은 특허장 날짜(1846. 10. 3., 실제 날인 1847. 3. 29.)를, 6,779번의 여백은 날인일(1835. 2. 28., 특허장 날짜 1834. 9. 1.)을 따른다." if ko
+                   else "Sealing is putting the Great Seal on the letters patent. Years here follow the date in the margin of Woodcroft's list, which can differ from the date on the patent or from the day it was sealed: the margin follows the patent date for nos. 11,394 and 11,395 (dated 3 October 1846, sealed 29 March 1847) and the sealing date for no. 6,779 (sealed 28 February 1835, dated 1 September 1834).")
+    if ("중앙값" in text) if ko else ("median" in text.lower()):
+        out.append("중앙값은 값을 크기순으로 늘어놓았을 때 가운데 오는 값이다(개수가 짝수이면 가운데 두 값의 평균)." if ko
+                   else "The median is the middle value when the values are put in order (with an even number of values, the mean of the middle two).")
+    if "Σ" in text:
+        w = ("등록자" if ko else "enterer") if mid.startswith("p") else ("「기타」를 뺀 17분야" if ko else "field except 'other' (17 fields)")
+        out.append(f"Σ는 뒤에 오는 값을 {w} 모두에 걸쳐 더한다는 기호다." if ko else f"Σ means the value after it is summed over every {w}.")
+    return "".join(" " + x for x in out)
+
+
+# 1.1.5: table values shown in the page language; the CSV files keep the original keys
+TABLE_VALUES_KO = {
+    "kind": {"invention": "발명", "printing": "출판"},
+    "unit": {"privilege document": "특권 문서", "grant": "허여", "Senate grant": "원로원 특허", "ad hoc privilege": "1474년 발명법 이전에 건별로 내준 특권(ad hoc)"},
+    "basis": {"own count": "이 사이트가 셈", "own count of Buning & Looijesteijn data": "Buning·Looijesteijn 자료를 이 사이트가 셈", "secondary": "2차 인용"},
+    "list": {"Hulme 1896/1900": "Hulme 목록(1896·1900)", "Woodcroft 1854": "Woodcroft 목록(1854)", "no list (1604-1616)": "목록 없음(1604–1616)"},
+    "period": {"before 1474": "1474년 이전"},
+}
 
 
 N_FIELDS = len([f for f in FL.LABEL if f != "other"])   # 17
@@ -363,7 +400,7 @@ def figure(mid, D, lang):
     if mid == "c1_foreign":
         c = D["m_c1_foreign_gb"]
         c = c[c.decade >= 1700]
-        s = svg_lines([(N("communication", "communication"), [(r.decade, float(r.communication_share)) for r in c.itertuples()], 0),
+        s = svg_lines([(N("communication", "해외 전래"), [(r.decade, float(r.communication_share)) for r in c.itertuples()], 0),
                        (N("address abroad", "해외 주소"), [(r.decade, float(r.foreign_address_share)) for r in c.itertuples()], 1),
                        (N("either", "둘 중 하나"), [(r.decade, float(r.either_share)) for r in c.itertuples()], 2)], ".0%", xstep=20)
         return F(s, "c1")
@@ -417,7 +454,7 @@ def col_spec(df, c):
         return None
     if c in ("year", "decade", "number"):
         return "d"
-    if "share" in c or c.startswith("either_ci"):
+    if c == "share" or c.endswith("_share") or c.startswith("either_ci"):   # 1.1.5: "shared" (a count) was caught by "share" in c
         return ".1%"
     if c == "hhi":
         return ".3f"
@@ -435,6 +472,26 @@ def table_for(mid, D, lang):
         w = w.reset_index(drop=True)
         cols = [("field_name", col_label("field_name", lang), None)] + [(c, c.replace("-", "–"), ".0%") for c in w.columns if c != "field_name"]
         return table_html(w, cols, f"t_{mid}", lang)
+    df = df.copy()   # 1.1.5: jurisdiction codes, source keys and (Korean) category words shown as words
+    if "jurisdiction" in df.columns:
+        df["jurisdiction"] = df["jurisdiction"].map(lambda v: JUR[v][lang] if v in JUR else v)
+    if "list" in df.columns:   # 1.1.5: 1604-1616 has no list, so its count cells are blank, not 0
+        nolist = df["list"].astype(str).str.startswith("no list")
+        for c in ("hulme", "woodcroft_grants", "woodcroft_extensions", "woodcroft_no_text", "grants"):
+            if c in df.columns:
+                df[c] = df[c].astype("float").where(~nolist)
+    if lang == "ko" and "source" in df.columns and "alt_source" in df.columns:   # a2 citation glosses
+        for c in ("source", "alt_source"):
+            df[c] = df[c].map(lambda v: v.replace("(docs 1-256, to Nov. 1526)", "(문서 1–256번, 1526년 11월까지)").replace("(from Berveglieri 1995/1999)", "(Berveglieri 1995/1999에서 재인용)")
+                              .replace("(Mandich 1936)", "(Mandich 1936에서 재인용)").replace("(Berveglieri 1995, pp. 21-22)", "(Berveglieri 1995, 21–22쪽에서 재인용)") if isinstance(v, str) else v)
+    if "source" in df.columns:
+        df["source"] = df["source"].map(lambda v: source_label(v, lang) if isinstance(v, str) else v)
+    if lang == "en" and "unit" in df.columns:
+        df["unit"] = df["unit"].map(lambda v: "case-by-case privilege (ad hoc)" if v == "ad hoc privilege" else v)
+    if lang == "ko":
+        for c, mp in TABLE_VALUES_KO.items():
+            if c in df.columns:
+                df[c] = df[c].map(lambda v: mp.get(v, v) if isinstance(v, str) else v)
     keyed = [c for c in ("top_field", "our_field") if c in df.columns]
     if keyed:   # 1.1.1: field keys shown by their names on the page; the CSV keeps the keys
         df = df.copy()
@@ -475,7 +532,7 @@ def metric_page(mid, D, TK, rel, lang):
     body.append(f'<div class="spec"><dl><dt>{t["definition"]}</dt><dd>{esc(L["definition"])}</dd><dt>{t["formula"]}</dt><dd class="formula">{esc(L["formula"])}</dd>'
                 f'<dt>{t["reading"]}</dt><dd>{esc(L["reading"])}</dd><dt>{t["caveat"]}</dt><dd>{esc(L["caveat"])}</dd></dl></div>')
     body.append(figure(mid, D, lang))
-    body.append(f"<p class='src'>{esc(GLOSS[lang])}{(' ' + esc(STATUTE_GLOSS[lang])) if ' c. ' in L['definition'] else ''}</p>")   # 1.1; statute note 1.1.1
+    body.append(f"<p class='src'>{esc(GLOSS[lang])}{(' ' + esc(STATUTE_GLOSS[lang])) if ' c. ' in L['definition'] else ''}@@TERMS@@</p>")   # 1.1; statute note 1.1.1; page terms 1.1.5
     body.append(f'<h2 id="table">{t["table"]}</h2><p class="files"><a href="../../data/{m["table"]}.csv">{t["download"]} · {m["table"]}.csv</a></p>')
     body.append(table_for(mid, D, lang))
     body.append(rel_card(mid, rel, lang))
@@ -483,7 +540,9 @@ def metric_page(mid, D, TK, rel, lang):
         body.append(f'<h2 id="prior">{t["prior"]}</h2><ul class="prose">' + "".join(f'<li>{md(PRIOR[p][lang])} <span class="src">— {md(PRIOR[p]["cite"])}</span></li>' for p in m["prior"]) + "</ul>")
     body.append(f'<h2 id="sources">{t["source"]}</h2><ul class="prose">' + "".join(f'<li>{md(SOURCES[s][lang])} <span class="src">({esc(SOURCES[s]["license_ko" if lang == "ko" else "license"])}; <a href="{SOURCES[s]["url"]}">{esc(SOURCES[s]["url"])}</a>)</span></li>' for s in m["sources"]) + "</ul>")
     body.append(f'<div class="links"><a href="index.html">← {t["metric_list"]}</a></div>')
-    return page(lang, L["name"], "".join(body), depth=2, active="metrics", desc=TK[mid][lang], rel=f"metrics/{mid}.html", toc=False,
+    html_b = "".join(body)
+    html_b = html_b.replace("@@TERMS@@", esc(page_terms(re.sub(r"<[^>]+>", " ", html_b), lang, mid)))   # 1.1.5
+    return page(lang, L["name"], html_b, depth=2, active="metrics", desc=TK[mid][lang], rel=f"metrics/{mid}.html", toc=False,
                 leaf=metric_siblings(lang, mid))
 
 
@@ -524,7 +583,7 @@ def home(D, TK, lang):
     if lang == "ko":
         paras = [
             "근대 특허법과 저작권법이 생기기 전에는 새 기계를 혼자 만들거나 새 책을 혼자 찍을 권리를 법률이 정해 주지 않았다. "
-            "베네치아 원로원, 잉글랜드 국왕, 네덜란드 연방의회가 청원한 사람에게 하나씩 내주었다. 이것이 특권이다. 허여는 문서로 남았고, "
+            "베네치아 원로원, 잉글랜드 국왕, 네덜란드 연방의회가 청원한 사람에게 하나씩 내주었다. 이것이 특권이다. 특권을 내려 준 일, 곧 허여(許與)는 문서로 남았고, "
             "19세기의 문서 정리자들이 그 문서를 목록으로 엮었다.",
             f"이 사이트는 그 목록을 한 건씩 센다. 잉글랜드는 Hulme이 정리한 1561–1603년 허여 55건, Woodcroft가 번호를 매긴 1617–1852년 14,359번, "
             f"런던 출판업조합 등록부의 1557–1640년 기재 {int(p1.entries.sum()):,}건이다. 베네치아는 Fulin이 모은 1469–1526년 출판 관련 문서 256건, "
@@ -589,14 +648,14 @@ def places(D, TK, lang):
 def eras(D, TK, lang):
     ko = lang == "ko"
     ev = [(1469, "베네치아, 요한네스 데 스피라에게 5년 인쇄 특권(Fulin 1번)" if ko else "Venice: five-year printing privilege to Johannes de Spira (Fulin no. 1)"),
-          (1474, "베네치아 원로원 발명 특허법(Parte, 3월 19일)" if ko else "Venetian Senate patent act (parte of 19 March)"),
+          (1474, "베네치아 원로원 발명 특허법(3월 19일 원로원 의결. 베네치아에서는 이런 의결을 parte라 불렀다)" if ko else "Venetian Senate patent act (a resolution, or parte, adopted by the Senate on 19 March)"),
           (1486, "베네치아, 사벨리코에게 저자 특권(Fulin 문서 가운데 저자에게 간 가장 이른 것, 3번)" if ko else "Venice: privilege to the author Sabellico (the earliest to an author among Fulin's documents, no. 3)"),
           (1517, "베네치아 원로원, 기존 출판 특권을 거두고 새 책에만 특권을 주기로 의결" if ko else "Venetian Senate revokes existing printing privileges and limits new ones to new books"),
-          (1557, "런던 출판업조합 칙허, 등록부 기재 시작(SRO 1번 1557-07-19)" if ko else "Stationers' Company chartered; register entries begin (SRO no. 1, 1557-07-19)"),
+          (1557, "런던 출판업조합이 왕실의 법인 설립 허가장(칙허, 5월 4일)을 받음, 등록부 기재 시작(SRO 1번 — 기재 시기 1557. 7. 19.–1558. 7. 9. 사이, 정확한 날 미상)" if ko else "Stationers' Company incorporated by royal charter (4 May); register entries begin (SRO no. 1, entered between 19 July 1557 and 9 July 1558, exact day unknown)"),
           (1561, "잉글랜드, Hulme 목록 1번(흰 비누)" if ko else "England: Hulme's No. I (white soap)"),
           (1581, "네덜란드 Buning 자료 시작" if ko else "Dutch Republic: the Buning data begin"),
           (1617, "Woodcroft 목록 1번" if ko else "Woodcroft's No. 1"),
-          (1624, "잉글랜드 독점법(21 Jac. I c. 3). 새 발명 특허를 14년 이하로" if ko else "Statute of Monopolies (21 Jac. I c. 3): patents for new inventions limited to 14 years or less"),
+          (1624, "잉글랜드 독점법(Statute of Monopolies, 21 Jac. I c. 3). 새 발명 특허를 14년 이하로" if ko else "Statute of Monopolies (21 Jac. I c. 3): patents for new inventions limited to 14 years or less"),
           (1637, "출판업조합 등록이 의무가 됨(SRO)" if ko else "Entrance in the Stationers' Register becomes compulsory (SRO)"),
           (1710, "앤 여왕법. 이 사이트의 출판 자료는 1640년에서 끝나 그 전후는 담지 못한다" if ko else "Statute of Anne; this site's printing data end in 1640 and cannot show the years around it"),
           (1852, "Woodcroft 목록 끝(10월 1일). 목록은 1852년 특허법(15 & 16 Vict. c. 83) 제32조에 따라 편찬되었다(표제면)" if ko else "Woodcroft's list ends (1 October); it was compiled under the Patent Law Amendment Act, 15 & 16 Vict. c. 83, s. 32 (title page)")]
@@ -609,7 +668,7 @@ def eras(D, TK, lang):
     s_e = svg_lines([("English inventions" if not ko else "잉글랜드 발명", [(r.year, float(r.grants)) for r in e1.itertuples() if not pd.isna(r.grants)], 0)], ",.0f",
                     bands=[(1604, 1616, "목록 공백" if ko else "gap"), (1624, 1625, "1624")], xstep=20, lang=lang,
                     ylabel=("잉글랜드 발명 독점 허여·특허 수(건/년)" if ko else "English invention grants and patents per year"), xlabel=("연도" if ko else "year"))
-    intro = ("<p>아래 두 그림은 연표에 나오는 두 자료의 해마다 건수다. 위 그림 「베네치아 출판」은 Fulin이 엮은 문서 가운데 이 사이트가 출판 특권으로 분류한 문서의 수이고, 아래 그림 「잉글랜드 발명」은 Hulme과 Woodcroft의 목록에 실린 독점 허여·특허의 수다. 세는 것도, 다루는 기간도 달라 그림을 나누었다. 두 그림의 높이를 서로 견주지 않는다.</p>"
+    intro = ("<p>아래 두 그림은 연표에 나오는 두 자료의 해마다 건수다. 위 그림 「베네치아 출판」은 Fulin이 엮은 문서 가운데 이 사이트가 출판 특권으로 분류한 문서의 수이고, 아래 그림 「잉글랜드 발명」은 Hulme과 Woodcroft의 목록에 실린 독점 허여(許與: 특권이나 특허를 내려 주는 일)·특허의 수다. 세는 것도, 다루는 기간도 달라 그림을 나누었다. 두 그림의 높이를 서로 견주지 않는다.</p>"
              if ko else "<p>The two charts below give the yearly counts of the two sources on the timeline. The first, 'Venetian printing', counts the documents edited by Fulin that this site classes as printing privileges; the second, 'English inventions', counts the monopoly grants and patents in the lists of Hulme and Woodcroft. They count different things over different years, so they are drawn apart; their heights are not to be compared.</p>")
     body = [f"<h1>{T[lang]['nav_eras']}</h1>", intro, fig_notes(s_v, "eras_v", D, lang), fig_notes(s_e, "eras_e", D, lang),
             "<div class='wrap'><table><thead><tr><th class='num'>" + T[lang]["year"] + "</th><th>" + ("사건" if ko else "Event") + "</th></tr></thead><tbody>" +

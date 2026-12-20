@@ -103,8 +103,8 @@ def notes(key, D, lang, ctx):
     W53 = W[W.year > 1852]                                   # entries sealed after 1852 (Woodcroft's list runs on into 1853)
     after_oct = int(((W.year == 1852) & (W.date.fillna("").astype(str) > "1852-10-01")).sum())
     y53 = int(W53.date.isna().sum())
-    late_ko = f"Woodcroft 목록은 표제에 1852년 10월 1일까지라고 적지만, 여백의 날인일로는 1852년 가운데 10월 1일 뒤가 {after_oct}항목이고 1853년으로 기록된 항목이 {len(W53)}개다(그 가운데 {y53}개는 연도만 확인)"
-    late_en = f"Woodcroft's title runs to 1 October 1852, but by the sealing dates in the margin {after_oct} entries fall after that day in 1852 and {len(W53)} are recorded under 1853 ({y53} of them by year only)"
+    late_ko = f"Woodcroft 목록은 표제에 1852년 10월 1일까지라고 적지만, 여백의 날짜로는 1852년 가운데 10월 1일 뒤가 {after_oct}항목이고 1853년으로 기록된 항목이 {len(W53)}개다(그 가운데 {y53}개는 연도만 확인)"
+    late_en = f"Woodcroft's title runs to 1 October 1852, but by the dates in the margin {after_oct} entries fall after that day in 1852 and {len(W53)} are recorded under 1853 ({y53} of them by year only)"
 
     def add(k, text):
         P.append((h[k], text))
@@ -125,17 +125,17 @@ def notes(key, D, lang, ctx):
                       f"{n(hul)} in the 43 years 1561–1603 and {n(w.grants.sum())} in the 84 years 1617–1700. The largest year in this chart is {int(mx.year)} ({n(mx.grants)})."))
         trade = int(D["m_c1_hulme"].hulme_trade.sum())
         add("how", (f"가로는 연도, 세로는 그해 허여 수(건)다. 선이 높을수록 그해 허여가 많다. 1603년까지는 Hulme 목록의 건수(발명이 아닌 거래 규제 허여 {trade}건 포함), 1617년부터는 Woodcroft 목록의 번호 항목에서 기간 연장 항목을 뺀 수다. "
-                    "넓은 음영 「목록 공백」은 두 목록 사이의 1604–1616년으로, 목록이 없어 선을 끊었다. 좁은 음영 「1624」는 독점법이 나온 해다. 해마다 선 위의 점 근처에 커서를 두면 그해 값이 보인다(목록 공백에는 값이 없다)." if ko else
+                    "넓은 음영 「목록 공백」은 두 목록 사이의 1604–1616년으로, 목록이 없어 선을 끊었다. 좁은 음영 「1624」는 독점법(새 발명 특허를 14년 이하로 한정한 잉글랜드 의회 법)이 나온 해다. 해마다 선 위의 점 근처에 커서를 두면 그해 값이 보인다(목록 공백에는 값이 없다)." if ko else
                     f"Across: year; up: grants in that year. The higher the line, the more grants that year. To 1603 the count is Hulme's list (including {trade} grants regulating trade, not inventions); from 1617 it is the numbered entries of Woodcroft's list less the extensions of existing patents. "
                     "The wide shaded band, 'Gap', is 1604–1616, between the two lists: there is no list, so the line breaks. The narrow band '1624' is the year of the Statute of Monopolies. Hover near the point for a year on the line to see its value (the gap has none)."))
-        add("one", (f"{int(mx.year)}년 값 {J(n(mx.grants))} Woodcroft 목록에서 그해로 센 새 허여 항목이 {n(mx.grants)}개라는 뜻이다. 연도는 목록 여백의 날인일을 기본으로 하고, 여백에 연도만 남았거나 날짜가 읽히지 않은 항목은 쪽 이미지나 앞뒤 항목으로 보완했다." if ko else
-                    f"The value for {int(mx.year)}, {n(mx.grants)}, means that {n(mx.grants)} new grant entries in Woodcroft's list are counted in that year. The year comes from the sealing date printed in the margin; where only the year survives there or the date cannot be read, the page image or the neighbouring entries fill it in."))
+        add("one", (f"{int(mx.year)}년 값 {J(n(mx.grants))} Woodcroft 목록에서 그해로 센 새 허여 항목이 {n(mx.grants)}개라는 뜻이다. 연도는 목록 여백에 적힌 날짜(특허장 날짜나 실제 날인일과 다를 수 있다)를 기본으로 하고, 여백에 연도만 남았거나 날짜가 읽히지 않은 항목은 쪽 이미지나 앞뒤 항목으로 보완했다." if ko else
+                    f"The value for {int(mx.year)}, {n(mx.grants)}, means that {n(mx.grants)} new grant entries in Woodcroft's list are counted in that year. The year comes from the date printed in the margin (which can differ from the date on the patent or the day of sealing); where only the year survives there or the date cannot be read, the page image or the neighbouring entries fill it in."))
         add("mis", (f"1604–1616년의 빈자리는 0건이 아니라 이 사이트가 쓰는 목록이 없는 해다. 반대로 선이 바닥(0)에 닿는 해는 목록이 있는데 그해 허여가 없는 해다 — 1617년 뒤로는 {yr_list(zero_w, lang)}, Hulme 목록에서는 {int(a1[a1.year <= 1603].shape[0])}해 가운데 {len(zero_h)}해다. "
                     f"1603년까지와 1617년부터는 엮은 사람과 고른 범위가 다른 두 목록이라, 그 사이의 높이 차이를 그대로 이어 읽지 않는다. 음영 「1624」는 해를 표시할 뿐, 그해에 수가 바뀌었다는 뜻이 아니다(앞뒤 비교는 「{ctx['METRICS']['a3_1624']['ko']['name']}」 면)." if ko else
                     f"The empty stretch 1604–1616 is not zero: the site has no list for those years. Where the line touches the floor (0), a list exists and has no grant that year: after 1617 in {yr_list(zero_w, lang)}, and in {len(zero_h)} of the {int(a1[a1.year <= 1603].shape[0])} years of Hulme's list. "
                     f"The years to 1603 and from 1617 come from two lists made by different compilers with different scopes, so the step between them is not one continuous series. The band '1624' marks the year only; it does not say the count changed then (the before-and-after comparison is on the page '{ctx['METRICS']['a3_1624']['en']['name']}')."))
-        add("terms", ("허여(許與) = 특권이나 특허를 내려 주는 일. 기간 연장 = 이미 있는 특허의 기간을 늘리거나 확인해 준 항목(새 허여가 아니어서 뺐다). 날인일 = 특허장에 봉인을 찍은 날." if ko else
-                      "Grant = the act of conferring a privilege or patent. Extension = an entry that lengthens or confirms an existing patent (not a new grant, so left out). Sealing date = the day the patent was sealed."))
+        add("terms", ("허여(許與) = 특권이나 특허를 내려 주는 일. 기간 연장 = 이미 있는 특허의 기간을 늘리거나 확인해 준 항목(새 허여가 아니어서 뺐다). 날인일 = 특허장에 국새를 찍은 날. 이 사이트가 쓰는 여백 날짜는 특허장 날짜나 날인일과 다를 수 있다." if ko else
+                      "Grant = the act of conferring a privilege or patent. Extension = an entry that lengthens or confirms an existing patent (not a new grant, so left out). Sealing date = the day the patent was sealed. The margin date used here can differ from the date on the patent or the day of sealing."))
         if key == "eras_e":
             intro = (f"잉글랜드 발명 독점 허여·특허가 해마다 몇 건인지, 1561년부터 1700년까지 그린 그림이다(지표 면 「{ctx['METRICS']['a1_annual']['ko']['name']}」의 앞 그림과 같은 값)." if ko else
                      f"English invention grants and patents per year, 1561–1700 (the same values as the first chart on the metric page '{ctx['METRICS']['a1_annual']['en']['name']}').")
@@ -185,7 +185,7 @@ def notes(key, D, lang, ctx):
         ve = drawn[(drawn.jurisdiction == "VE") & (drawn.kind == "invention")].sort_values("period")
         last = ve.iloc[-1]
         trade = int(hul.hulme_trade.sum())
-        ex_txt = ", ".join(f"{('1474년 이전 베네치아 임시 특권' if r.period == 'before 1474' else '잉글랜드 ' + r.period) if ko else ('Venetian ad hoc privileges before 1474' if r.period == 'before 1474' else 'England ' + r.period)} {n(r['count'])}" for _, r in left.iterrows())
+        ex_txt = ", ".join(f"{('1474년 발명법 이전에 건별로 내준 특권(ad hoc, 베네치아)' if r.period == 'before 1474' else '잉글랜드 ' + r.period) if ko else ('Venetian privileges granted case by case before the 1474 act (ad hoc)' if r.period == 'before 1474' else 'England ' + r.period)} {n(r['count'])}" for _, r in left.iterrows())
         intro = ("잉글랜드·베네치아·네덜란드의 발명·출판 특권이 대체로 반세기 구간마다 자료에 몇 건 있는지 막대로 늘어놓은 그림이다." if ko else
                  "How many invention and printing privileges the sources give for England, Venice and the Dutch Republic, mostly by half-century, as bars.")
         add("how", (f"막대 하나가 「관할 · 종류 · 구간」 하나다. 막대가 길수록 그 구간에 센 건수가 많다. 색은 관할을 가른다(이름 맨 앞). 별표(*)는 이 사이트가 세지 않고 Comino 등에서 옮긴 2차 인용이다. 다음은 그림에 없고 표에만 있다: {ex_txt}." if ko else
@@ -248,10 +248,10 @@ def notes(key, D, lang, ctx):
         add("one", (f"{dec(mx.decade, lang)} 값 {J(str(int(mx.extensions)))} 그 10년 Woodcroft 항목 {n(mx.entries)}개 가운데 {int(mx.extensions)}개가 연장 항목이라는 뜻이다({pc(mx.share, 2)})." if ko else
                     f"The {dec(mx.decade, lang)} value, {int(mx.extensions)}, means {int(mx.extensions)} of that decade's {n(mx.entries)} entries are extensions ({pc(mx.share, 2)})."))
         add("mis", (f"10년마다 항목 수가 크게 달라({dec(first.decade, lang)} {n(first.entries)}개, {dec(mx.decade, lang)} {n(mx.entries)}개) 건수가 늘었다고 비율이 늘었다는 뜻이 아니다. "
-                    f"{'·'.join(dec(d, lang) for d in absent)}는 목록에 그 10년의 허여가 하나도 없어 0으로 그렸다(목록이 있는 10년의 0이다). 첫 10년({dec(first.decade, lang)})은 1617–1619년이다. 마지막 점({dec(last_.decade, lang)})에는 날인일이 1853년인 {len(W53)}항목도 들어 있다({late_ko}). "
+                    f"{'·'.join(dec(d, lang) for d in absent)}는 목록에 그 10년의 허여가 하나도 없어 0으로 그렸다(목록이 있는 10년의 0이다). 첫 10년({dec(first.decade, lang)})은 1617–1619년이다. 마지막 점({dec(last_.decade, lang)})에는 여백 날짜가 1853년인 {len(W53)}항목도 들어 있다({late_ko}). "
                     f"OCR이 본문을 잃은 {notext}번호는 연장인지 알 수 없어 연장이 아닌 쪽에 두었다. 합계는 이 사이트의 분류에서 연장으로 잡힌 항목의 수이고, 연장과 새 허여의 경계가 애매한 항목도 있다." if ko else
                     f"The number of entries differs hugely from decade to decade ({n(first.entries)} in the {dec(first.decade, lang)}, {n(mx.entries)} in the {dec(mx.decade, lang)}), so a larger count is not a larger share. "
-                    f"The {', '.join(dec(d, lang) for d in absent)} {'is' if len(absent) == 1 else 'are'} drawn at 0 because the list has no grant at all in {'that decade' if len(absent) == 1 else 'those decades'} (a zero where a list exists). The first decade ({dec(first.decade, lang)}) covers 1617–1619. The last point ({dec(last_.decade, lang)}) also holds the {len(W53)} entries sealed in 1853 ({late_en}). "
+                    f"The {', '.join(dec(d, lang) for d in absent)} {'is' if len(absent) == 1 else 'are'} drawn at 0 because the list has no grant at all in {'that decade' if len(absent) == 1 else 'those decades'} (a zero where a list exists). The first decade ({dec(first.decade, lang)}) covers 1617–1619. The last point ({dec(last_.decade, lang)}) also holds the {len(W53)} entries dated 1853 in the margin ({late_en}). "
                     f"The {notext} numbers whose text the OCR lost cannot be told apart and are put with the non-extensions. The total is the number of entries this site's classification counts as extensions; some entries lie on the line between an extension and a new grant."))
         return intro, P
 
@@ -294,8 +294,8 @@ def notes(key, D, lang, ctx):
         first, last_ = b.iloc[0], b.iloc[-1]
         lg = int(((W53.kind == "grant") & W53.parsed.astype(bool)).sum())
         notext = int(a1.woodcroft_no_text.sum())
-        edge0 = (f"첫 점({dec(first.decade, lang)})은 1617–1619년({int(first.n)}건)이다. 마지막 점({dec(last_.decade, lang)})에는 날인일이 1853년인 허여 {lg}건도 들어 있다. " if ko else
-                 f"The first point ({dec(first.decade, lang)}) covers 1617–1619 ({int(first.n)} grants). The last ({dec(last_.decade, lang)}) also holds the {lg} grants sealed in 1853. ")
+        edge0 = (f"첫 점({dec(first.decade, lang)})은 1617–1619년({int(first.n)}건)이다. 마지막 점({dec(last_.decade, lang)})에는 여백 날짜가 1853년인 허여 {lg}건도 들어 있다. " if ko else
+                 f"The first point ({dec(first.decade, lang)}) covers 1617–1619 ({int(first.n)} grants). The last ({dec(last_.decade, lang)}) also holds the {lg} grants dated 1853 in the margin. ")
         if key == "b2_h":
             edge = edge0 + (f"HHI는 본문이 읽힌 허여 가운데 {nf}분야 중 하나로 분류된 것만으로 계산한다(「기타」와 OCR이 본문을 잃은 {notext}번호는 빠진다 — 예: {dec(first.decade, lang)}는 {int(first.n)}건 가운데 {int(first.classified)}건)." if ko else
                             f"HHI is computed only on the grants with readable text that were classed in one of the {nf} fields ('other' and the {notext} numbers whose text the OCR lost are left out; in the {dec(first.decade, lang)}, for example, {int(first.classified)} of {int(first.n)}).")
@@ -377,13 +377,13 @@ def notes(key, D, lang, ctx):
                  "The share of English grants with a link abroad, by decade from 1700, by three measures.")
         add("short", (f"「둘 중 하나」는 1700년대부터 1800년대까지 10년마다 {pc(pre.either_share.max())} 이하이고, {dec(ex.decade, lang)} {pc(ex.either_share)}, {dec(lst.decade, lang)} {pc(lst.either_share)}다." if ko else
                       f"'Either' is at most {pc(pre.either_share.max())} in every decade from the 1700s to the 1800s, {pc(ex.either_share)} in the {dec(ex.decade, lang)} and {pc(lst.either_share)} in the {dec(lst.decade, lang)}."))
-        add("how", ("선이 셋이다. 「communication」은 목록 본문에 해외에서 전해진 발명이라고 적힌 허여, 「해외 주소」는 목록에 적힌 수혜자 주소가 브리튼 제도 밖인 허여, 「둘 중 하나」는 둘 가운데 하나라도 해당하는 허여의 비율이다. 가로는 10년 구간의 첫 해, 세로는 그 10년 본문이 읽힌 허여 가운데 비율이다." if ko else
+        add("how", ("선이 셋이다. 「해외 전래」는 목록 본문에 communication이라는 말로 해외에서 전해진 발명이라고 적힌 허여, 「해외 주소」는 목록에 적힌 수혜자 주소가 브리튼 제도 밖인 허여, 「둘 중 하나」는 둘 가운데 하나라도 해당하는 허여의 비율이다. 가로는 10년 구간의 첫 해, 세로는 그 10년 본문이 읽힌 허여 가운데 비율이다." if ko else
                     "Three lines: 'Communication', grants whose text says the invention was communicated from abroad; 'Address abroad', grants whose recorded address for the grantee is outside the British Isles; 'Either', grants with one or both. Across: first year of the decade; up: share of that decade's grants with readable text."))
-        add("one", (f"{dec(ex.decade, lang)} 「둘 중 하나」 {pc(ex.either_share)}는 허여 {n(ex.n)}건 가운데 {n(ex.either)}건이다. 「communication」 {n(ex.communication)}건과 「해외 주소」 {n(ex.foreign_address)}건을 더하면 {n(ex.communication + ex.foreign_address)}건인데, 둘 다 해당하는 {ov}건이 겹쳐 {n(ex.either)}건이 된다." if ko else
+        add("one", (f"{dec(ex.decade, lang)} 「둘 중 하나」 {pc(ex.either_share)}는 허여 {n(ex.n)}건 가운데 {n(ex.either)}건이다. 「해외 전래」 {n(ex.communication)}건과 「해외 주소」 {n(ex.foreign_address)}건을 더하면 {n(ex.communication + ex.foreign_address)}건인데, 둘 다 해당하는 {ov}건이 겹쳐 {n(ex.either)}건이 된다." if ko else
                     f"'Either' in the {dec(ex.decade, lang)}, {pc(ex.either_share)}, is {n(ex.either)} of {n(ex.n)} grants. 'Communication' ({n(ex.communication)}) plus 'Address abroad' ({n(ex.foreign_address)}) makes {n(ex.communication + ex.foreign_address)}, but {ov} grants are both, so 'Either' is {n(ex.either)}."))
-        add("mis", (f"국적이나 실제 거주를 센 것이 아니다(목록에는 국적이 없다). 목록에 적힌 문구와 주소로만 셌으므로, 그런 표지 없이 외국과 이어진 허여는 빠진다. 「둘 중 하나」는 두 가지에 다 해당하는 허여가 있는 10년에는 두 선의 합보다 작고(그림의 {len(c)}구간 가운데 {ovd}구간), 없으면 합과 같다. 마지막 점({dec(lst.decade, lang)})에는 날인일이 1853년인 허여 {lg}건도 들어 있다. 1700년 전 잉글랜드 값은 아래 표에, Hulme(1561–1603)과 네덜란드 값은 데이터 면의 CSV에 있다." if ko else
-                    f"This is neither nationality nor actual residence (the list gives no nationality). It is counted only from the wording and addresses written in the list, so grants linked abroad without such a mark are missed. 'Either' is smaller than the two lines added in decades with grants that are both ({ovd} of the {len(c)} decades drawn) and equal to it where there are none. The last point ({dec(lst.decade, lang)}) also holds the {lg} grants sealed in 1853. English values before 1700 are in the table below; Hulme (1561–1603) and the Dutch values are in the CSV files on the data page."))
-        add("terms", ("communication = 목록 본문에 해외에서 전해진 발명이라고 적힌 허여. 브리튼 제도 = 그레이트브리튼섬과 아일랜드섬, 그 둘레의 섬들." if ko else
+        add("mis", (f"국적이나 실제 거주를 센 것이 아니다(목록에는 국적이 없다). 목록에 적힌 문구와 주소로만 셌으므로, 그런 표지 없이 외국과 이어진 허여는 빠진다. 「둘 중 하나」는 두 가지에 다 해당하는 허여가 있는 10년에는 두 선의 합보다 작고(그림의 {len(c)}구간 가운데 {ovd}구간), 없으면 합과 같다. 마지막 점({dec(lst.decade, lang)})에는 여백 날짜가 1853년인 허여 {lg}건도 들어 있다. 1700년 전 잉글랜드 값은 아래 표에, Hulme(1561–1603)과 네덜란드 값은 데이터 면의 CSV에 있다." if ko else
+                    f"This is neither nationality nor actual residence (the list gives no nationality). It is counted only from the wording and addresses written in the list, so grants linked abroad without such a mark are missed. 'Either' is smaller than the two lines added in decades with grants that are both ({ovd} of the {len(c)} decades drawn) and equal to it where there are none. The last point ({dec(lst.decade, lang)}) also holds the {lg} grants dated 1853 in the margin. English values before 1700 are in the table below; Hulme (1561–1603) and the Dutch values are in the CSV files on the data page."))
+        add("terms", ("해외 전래(communication) = 목록 본문에 해외에서 전해진 발명이라고 적힌 허여(Woodcroft 목록의 낱말 communication). 브리튼 제도 = 그레이트브리튼섬과 아일랜드섬, 그 둘레의 섬들." if ko else
                       "Communication = a grant whose text says the invention was communicated from abroad. British Isles = Great Britain, Ireland and the islands around them."))
         return intro, P
 
@@ -408,8 +408,8 @@ def notes(key, D, lang, ctx):
                     "Each corner of the line is one decade. Across: first year of the decade; up: share of that decade's grants with two or more grantees, counted from the surnames printed in the margin of Woodcroft's list. The line breaks at the 1650s, which have no grants."))
         add("one", (f"{dec(ex.decade, lang)} {pc(ex.co_share)}는 허여 {n(ex.n)}건 가운데 {n(ex.co)}건에 여백의 성이 둘 이상 찍혔다는 뜻이다." if ko else
                     f"The {dec(ex.decade, lang)} value, {pc(ex.co_share)}, means {n(ex.co)} of {n(ex.n)} grants have two or more surnames in the margin."))
-        add("mis", (f"{dec(small.decade, lang)} {pc(small.co_share, 0)}는 허여 {int(small.n)}건 가운데 {int(small.co)}건이다 — 허여가 적은 10년의 값은 크게 흔들린다. 분모는 본문이 읽히고 여백의 성이 하나라도 잡힌 허여다 — 여백의 성이 하나도 잡히지 않은 허여 {drop}건(모든 10년을 합친 수)은 뺐다. 여백의 성이 OCR에서 빠지거나 둘로 갈리면 값이 흔들린다. 첫 점(1610년대)은 1617–1619년이고, 마지막 점(1850년대)에는 날인일이 1853년인 허여 {lg}건도 들어 있다." if ko else
-                    f"The {dec(small.decade, lang)} value, {pc(small.co_share, 0)}, is {int(small.co)} of {int(small.n)} grants: values for decades with few grants swing widely. The total is the grants with readable text and at least one surname caught in the margin; the {drop} grants with none caught (all decades together) are left out. A surname dropped by the OCR, or split in two, moves the value. The first point (1610s) covers 1617–1619; the last (1850s) also holds the {lg} grants sealed in 1853."))
+        add("mis", (f"{dec(small.decade, lang)} {pc(small.co_share, 0)}는 허여 {int(small.n)}건 가운데 {int(small.co)}건이다 — 허여가 적은 10년의 값은 크게 흔들린다. 분모는 본문이 읽히고 여백의 성이 하나라도 잡힌 허여다 — 여백의 성이 하나도 잡히지 않은 허여 {drop}건(모든 10년을 합친 수)은 뺐다. 여백의 성이 OCR에서 빠지거나 둘로 갈리면 값이 흔들린다. 첫 점(1610년대)은 1617–1619년이고, 마지막 점(1850년대)에는 여백 날짜가 1853년인 허여 {lg}건도 들어 있다." if ko else
+                    f"The {dec(small.decade, lang)} value, {pc(small.co_share, 0)}, is {int(small.co)} of {int(small.n)} grants: values for decades with few grants swing widely. The total is the grants with readable text and at least one surname caught in the margin; the {drop} grants with none caught (all decades together) are left out. A surname dropped by the OCR, or split in two, moves the value. The first point (1610s) covers 1617–1619; the last (1850s) also holds the {lg} grants dated 1853 in the margin."))
         return intro, P
 
     # ------------------------------------------------------------------ D
@@ -547,8 +547,8 @@ def notes(key, D, lang, ctx):
                     f"'Reassigned' in the 1620s, {pc(r20.reassigned_share)}, means {n(r20.reassigned)} of {n(r20.entries)} entries carry the mark."))
         add("mis", (f"첫 점({dec(first.decade, lang)})은 1557–1559년 {n(first.entries)}건, 마지막 점({dec(last_.decade, lang)})은 1640년 한 해 {n(last_.entries)}건뿐이다. 1570년대는 1571년 7월–1576년 7월의 기록이 없어 남은 기록이 {n(r70.entries)}건뿐이다. 한 항목에 표시가 여럿일 수 있다. SRO 편자가 붙인 표시를 그대로 셌다." if ko else
                     f"The first point ({dec(first.decade, lang)}) is 1557–1559 with {n(first.entries)} entries, the last ({dec(last_.decade, lang)}) 1640 alone with {n(last_.entries)}. The 1570s have only {n(r70.entries)} surviving entries because the record from July 1571 to July 1576 is missing. One entry can carry several marks. The marks are those given by the SRO editors."))
-        add("terms", ("양도 = 등록된 권리를 다른 사람에게 넘긴 기재. 공동 등록 = 둘 이상이 함께 등록한 항목. 말소 = 지운 등록." if ko else
-                      "Reassigned = an entry recording the transfer of the right to someone else. Shared = an entry made by two or more people. Cancelled = an entry struck out."))
+        add("terms", ("양도 = 등록된 권리를 다른 사람에게 넘긴 기재. 공동 등록 = SRO가 공동 등록(shared)으로 표시한 항목(대개 둘 이상이 함께 등록했다는 표시). 말소 = 지운 등록." if ko else
+                      "Reassigned = an entry recording the transfer of the right to someone else. Shared = an entry SRO marks as shared (usually a sign that two or more people entered it together). Cancelled = an entry struck out."))
         return intro, P
 
     if key == "p4":
